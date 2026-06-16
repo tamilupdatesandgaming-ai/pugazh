@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pugazh's fileshare</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #071029 10%, #0b1a2b 40%, #102b44 70%);
+            background-size: 200% 200%;
+            animation: bgGradient 10s ease-in-out infinite;
+        }
+
+        @keyframes bgGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Decorative mesh, grid, and light streaks */
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::before {
+            background:
+                linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px),
+                linear-gradient(120deg, transparent 0 42%, rgba(255,255,255,0.12) 48%, transparent 56%),
+                linear-gradient(60deg, transparent 0 60%, rgba(72,219,251,0.12) 66%, transparent 74%);
+            background-size: 46px 46px, 46px 46px, 420px 420px, 520px 520px;
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.35));
+            opacity: 0.65;
+            animation: gridDrift 18s linear infinite;
+        }
+
+        body::after {
+            background-image:
+                radial-gradient(circle, rgba(255,255,255,0.70) 0 1px, transparent 1.7px),
+                radial-gradient(circle, rgba(72,219,251,0.55) 0 1px, transparent 1.8px),
+                linear-gradient(135deg, transparent 0 38%, rgba(255,255,255,0.10) 48%, transparent 58%);
+            background-size: 110px 110px, 170px 170px, 680px 680px;
+            background-position: 10px 20px, 70px 90px, -180px -120px;
+            opacity: 0.55;
+            animation: sparkleShift 16s ease-in-out infinite;
+        }
+
+        @keyframes gridDrift {
+            from { background-position: 0 0, 0 0, -220px -120px, 180px -160px; }
+            to { background-position: 46px 46px, 46px 46px, 220px 120px, -180px 160px; }
+        }
+
+        @keyframes sparkleShift {
+            0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.45; }
+            50% { transform: translate3d(-18px, -24px, 0); opacity: 0.75; }
+        }
+        .header {
+            background: rgba(177, 23, 23, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            z-index: 1;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to   { transform: translateY(0);     opacity: 1; }
+        }
+
+        .header h1 {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            background: linear-gradient(90deg, #ff8a80, #ffd97a, #7be7ff, #ffb3e6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 2s linear infinite;
+            background-size: 250%;
+            text-shadow: 0 6px 24px rgba(0,0,0,0.45);
+        }
+
+        @keyframes gradientShift {
+            0%   { background-position: 0%;   }
+            50%  { background-position: 100%; }
+            100% { background-position: 0%;   }
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.6);
+            margin-top: 5px;
+            font-size: 14px;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0);    }
+        }
+
+        .tab {
+            flex: 1;
+            padding: 14px;
+            text-align: center;
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border: none;
+            color: white;
+            box-shadow: 0 8px 25px rgba(255,107,107,0.4);
+            transform: translateY(-3px);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* CARDS */
+        .card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(14px) saturate(110%);
+            border-radius: 18px;
+            padding: 26px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* DROP ZONE */
+        .drop-zone {
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 15px;
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.03);
+        }
+
+        .drop-zone:hover {
+            border-color: #48dbfb;
+            background: rgba(72,219,251,0.08);
+            transform: scale(1.01);
+        }
+
+        .drop-zone .icon {
+            font-size: 56px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0);    }
+            50%       { transform: translateY(-10px); }
+        }
+
+        .drop-zone p {
+            color: rgba(255,255,255,0.6);
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .drop-zone strong { color: #48dbfb; }
+
+        /* BUTTONS */
+        .btn {
+            width: 100%;
+            padding: 14px 25px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 6px 0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 0; height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .btn:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-upload {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+            box-shadow: 0 8px 20px rgba(56,239,125,0.35);
+        }
+
+        .btn-upload:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(56,239,125,0.5);
+        }
+
+        .btn-red {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            box-shadow: 0 8px 20px rgba(255,107,107,0.35);
+        }
+
+        .btn-red:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(255,107,107,0.5);
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102,126,234,0.35);
+        }
+
+        .btn-blue:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(102,126,234,0.5);
+        }
+
+        .btn-clear {
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.6);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .btn-clear:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* FILE ITEM */
+        .file-item {
+            background: rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.08);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to   { transform: translateX(0);     opacity: 1; }
+        }
+
+        .file-item span { font-size: 14px; font-weight: 500; }
+        .file-size { color: rgba(255,255,255,0.4); font-size: 12px; }
+
+        /* PROGRESS */
+        .progress-wrap {
+            background: rgba(255,255,255,0.08);
+            border-radius: 50px;
+            height: 28px;
+            margin: 15px 0;
+            display: none;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            background-size: 300%;
+            border-radius: 50px;
+            width: 0%;
+            transition: width 0.3s ease;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 28px;
+            animation: gradientShift 2s linear infinite;
+        }
+
+        /* STATUS */
+        .status {
+            text-align: center;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-weight: 500;
+            font-size: 14px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .status.success {
+            background: rgba(56,239,125,0.15);
+            color: #38ef7d;
+            border: 1px solid rgba(56,239,125,0.3);
+            display: block;
+        }
+
+        .status.error {
+            background: rgba(255,107,107,0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(255,107,107,0.3);
+            display: block;
+        }
+
+        .status.info {
+            background: rgba(72,219,251,0.15);
+            color: #48dbfb;
+            border: 1px solid rgba(72,219,251,0.3);
+            display: block;
+        }
+
+        /* LINK BOX */
+        .link-box {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 12px 0;
+            word-break: break-all;
+        }
+
+        .link-box a {
+            color: #48dbfb;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* COPY BUTTON */
+        .copy-btn {
+            background: rgba(72,219,251,0.15);
+            color: #48dbfb;
+            border: 1px solid rgba(72,219,251,0.3);
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #48dbfb;
+            color: #0f0c29;
+            transform: translateY(-2px);
+        }
+
+        /* QR BOX */
+        .qr-box {
+            text-align: center;
+            margin: 20px 0;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .qr-box img {
+            border: 3px solid transparent;
+            border-radius: 15px;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #ff6b6b, #48dbfb) border-box;
+            padding: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(72,219,251,0.4); }
+            50%       { box-shadow: 0 0 0 15px rgba(72,219,251,0); }
+        }
+
+        /* STEPS */
+        .step {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid rgba(255,255,255,0.07);
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease;
+        }
+
+        .step:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateX(5px);
+        }
+
+        .step-num {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .file-preview {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 10px;
+            margin: 8px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* INPUT */
+        .receive-input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.07);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            margin-bottom: 12px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .receive-input:focus {
+            border-color: #48dbfb;
+            background: rgba(72,219,251,0.08);
+            box-shadow: 0 0 0 3px rgba(72,219,251,0.15);
+        }
+
+        .receive-input::placeholder { color: rgba(255,255,255,0.3); }
+
+        #fileInput { display: none; }
+
+        /* Floating animation for cards */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px);  }
+            50%       { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>✨ Pugazh's fileshare</h1>
+    <p>Share photos & videos — iOS ↔ Android ↔ PC, instantly!</p>
+</div>
+
+<div class="container">
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('send', this)">📤 Send</div>
+        <div class="tab" onclick="switchTab('receive', this)">📥 Receive</div>
+        <div class="tab" onclick="switchTab('howto', this)">❓ How To</div>
+    </div>
+
+    <!-- SEND TAB -->
+    <div class="tab-content active" id="tab-send">
+        <div class="card">
+            <h2>📤 Select Files to Share</h2>
+            <div class="drop-zone"
+                 onclick="document.getElementById('fileInput').click()"
+                 ondragover="event.preventDefault()"
+                 ondrop="handleDrop(event)">
+                <div class="icon">🎯</div>
+                <p><strong>Click here</strong> or drag & drop your files</p>
+                <p style="font-size:12px; margin-top:5px;">
+                    📷 Photos & 🎥 Videos supported
+                </p>
+            </div>
+            <input type="file" id="fileInput" multiple accept="image/*,video/*"
+                   onchange="handleFiles(this.files)">
+        </div>
+
+        <div class="card" id="fileListCard" style="display:none">
+            <h2>📋 Selected Files</h2>
+            <div id="fileList"></div>
+            <br>
+            <button class="btn btn-upload" onclick="uploadFile()">
+                🚀 Upload & Get Share Link
+            </button>
+            <button class="btn btn-clear" onclick="clearFiles()">
+                🗑️ Clear All
+            </button>
+        </div>
+
+        <div class="card" id="shareCard" style="display:none">
+            <h2>🔗 Your Share Link</h2>
+            <p style="color:rgba(255,255,255,0.5); font-size:13px; margin-bottom:12px;">
+                Send this link to any device to download!
+            </p>
+            <div class="link-box">
+                <a id="shareLink" href="#" target="_blank"></a>
+            </div>
+            <button class="copy-btn" onclick="copyLink()">📋 Copy Link</button>
+
+            <div class="qr-box" id="qrBox" style="display:none">
+                <p style="color:rgba(255,255,255,0.5); font-size:13px; margin-bottom:12px;">
+                    📱 Scan with phone camera:
+                </p>
+                <img id="qrImg" src="" alt="QR Code" width="180" height="180">
+            </div>
+
+            <div class="progress-wrap" id="progressWrap">
+                <div class="progress-bar" id="progressBar">0%</div>
+            </div>
+            <div class="status" id="uploadStatus"></div>
+        </div>
+    </div>
+
+    <!-- RECEIVE TAB -->
+    <div class="tab-content" id="tab-receive">
+        <div class="card">
+            <h2>📥 Download File</h2>
+            <p style="color:rgba(255,255,255,0.5); font-size:13px; margin-bottom:15px;">
+                Paste the share link below:
+            </p>
+            <input class="receive-input" type="text" id="receiveLink"
+                   placeholder="🔗 Paste share link here...">
+            <button class="btn btn-blue" onclick="receiveFile()">
+                ⬇️ Download File
+            </button>
+            <div class="status" id="receiveStatus"></div>
+        </div>
+    </div>
+
+    <!-- HOW TO TAB -->
+    <div class="tab-content" id="tab-howto">
+        <div class="card">
+            <h2>💻 PC → Phone</h2>
+            <div class="step"><div class="step-num">1</div>PC la website open pannu</div>
+            <div class="step"><div class="step-num">2</div>Photo/video select pannu</div>
+            <div class="step"><div class="step-num">3</div>"Upload & Get Share Link" click pannu</div>
+            <div class="step"><div class="step-num">4</div>Phone la QR code scan pannu ✅</div>
+        </div>
+        <div class="card">
+            <h2>📱 Phone → PC</h2>
+            <div class="step"><div class="step-num">1</div>Phone browser la website open pannu</div>
+            <div class="step"><div class="step-num">2</div>Photo select → link generate pannu</div>
+            <div class="step"><div class="step-num">3</div>PC la link paste → download ✅</div>
+        </div>
+        <div class="card">
+            <h2>📱 iOS ↔ Android</h2>
+            <div class="step"><div class="step-num">1</div>Sender: file select → link copy pannu</div>
+            <div class="step"><div class="step-num">2</div>WhatsApp / message la link send pannu</div>
+            <div class="step"><div class="step-num">3</div>Receiver: link open → download ✅</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const CLOUD_NAME = 'dmkgdroig';
+    const UPLOAD_PRESET = 'fileshare_preset';
+    let selectedFiles = [];
+
+    function switchTab(tab, el) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('tab-' + tab).classList.add('active');
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        handleFiles(e.dataTransfer.files);
+    }
+
+    function handleFiles(files) {
+        selectedFiles = Array.from(files);
+        const fileList = document.getElementById('fileList');
+        fileList.innerHTML = '';
+        document.getElementById('fileListCard').style.display = 'block';
+        document.getElementById('shareCard').style.display = 'none';
+
+        selectedFiles.forEach(file => {
+            const icon = file.type.startsWith('video') ? '🎥' : '🖼️';
+            const size = (file.size / 1024 / 1024).toFixed(2);
+            const item = document.createElement('div');
+            item.className = 'file-item';
+            item.innerHTML = `
+                <span>${icon} ${file.name}</span>
+                <span class="file-size">${size} MB</span>`;
+            fileList.appendChild(item);
+
+            if (file.type.startsWith('image')) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'file-preview';
+                    fileList.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    function uploadFile() {
+        if (selectedFiles.length === 0) {
+            alert('File select pannunga!');
+            return;
+        }
+
+        const file = selectedFiles[0];
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', UPLOAD_PRESET);
+
+        document.getElementById('shareCard').style.display = 'block';
+        document.getElementById('progressWrap').style.display = 'block';
+        document.getElementById('qrBox').style.display = 'none';
+        showStatus('uploadStatus', '⏳ Uploading... please wait', 'info');
+
+        const xhr = new XMLHttpRequest();
+        const resourceType = file.type.startsWith('video') ? 'video' : 'image';
+        xhr.open('POST',
+            `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`);
+
+        xhr.upload.onprogress = function(e) {
+            if (e.lengthComputable) {
+                const pct = Math.round((e.loaded / e.total) * 100);
+                document.getElementById('progressBar').style.width = pct + '%';
+                document.getElementById('progressBar').textContent = pct + '%';
+            }
+        };
+
+        xhr.onload = function() {
+            const res = JSON.parse(xhr.responseText);
+            if (res.secure_url) {
+                const url = res.secure_url;
+                document.getElementById('shareLink').textContent = url;
+                document.getElementById('shareLink').href = url;
+                document.getElementById('progressWrap').style.display = 'none';
+                showStatus('uploadStatus',
+                    '✅ Upload complete! Link copy pannி share pannunga!', 'success');
+                const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='
+                              + encodeURIComponent(url);
+                document.getElementById('qrImg').src = qrUrl;
+                document.getElementById('qrBox').style.display = 'block';
+            } else {
+                showStatus('uploadStatus', '❌ Upload failed! Try again.', 'error');
+            }
+        };
+
+        xhr.onerror = function() {
+            showStatus('uploadStatus', '❌ Network error! Check internet.', 'error');
+        };
+
+        xhr.send(formData);
+    }
+
+    function copyLink() {
+        const link = document.getElementById('shareLink').textContent;
+        navigator.clipboard.writeText(link).then(() => {
+            alert('✅ Link copied! Share pannunga!');
+        });
+    }
+
+    function receiveFile() {
+        const link = document.getElementById('receiveLink').value.trim();
+        if (!link) {
+            showStatus('receiveStatus', '❌ Link paste pannunga!', 'error');
+            return;
+        }
+        window.open(link, '_blank');
+        showStatus('receiveStatus', '✅ File opening... download aagum!', 'success');
+    }
+
+    function clearFiles() {
+        selectedFiles = [];
+        document.getElementById('fileList').innerHTML = '';
+        document.getElementById('fileListCard').style.display = 'none';
+        document.getElementById('shareCard').style.display = 'none';
+        document.getElementById('fileInput').value = '';
+    }
+
+    function showStatus(id, msg, type) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.className = 'status ' + type;
+    }
+</script>
+
+</body>
+</html>
